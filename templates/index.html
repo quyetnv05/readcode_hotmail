@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotmail Code Reader</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #0b1120;
+            --bg-card: #111a2e;
+            --bg-input: #0a0f1e;
+            --bg-row: #0f1729;
+            --bg-row-alt: #111d33;
+            --bg-hover: #162040;
+            --border: #1b2a4a;
+            --text: #c8d6e5;
+            --text-dim: #6b7fa3;
+            --text-bright: #e8edf5;
+            --accent: #00d68f;
+            --accent-2: #00b894;
+            --accent-bg: rgba(0, 214, 143, 0.1);
+            --blue: #4dabf7;
+            --red: #ff6b6b;
+            --red-bg: rgba(255, 107, 107, 0.1);
+            --orange: #ffd43b;
+            --purple: #9775fa;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            padding: 16px 28px;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header h1 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .header-badge {
+            font-size: 11px;
+            padding: 3px 10px;
+            border-radius: 4px;
+            background: var(--accent-bg);
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        /* Top Input Section */
+        .input-section {
+            padding: 20px 28px;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .input-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+        }
+
+        .input-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-dim);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .input-label code {
+            font-size: 11px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2px 6px;
+            border-radius: 3px;
+            color: var(--text-dim);
+        }
+
+        .textarea-wrap {
+            flex: 1;
+        }
+
+        textarea {
+            width: 100%;
+            height: 100px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: #8ec5fc;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 11.5px;
+            padding: 12px;
+            resize: vertical;
+            line-height: 1.6;
+            transition: border-color 0.2s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        textarea::placeholder {
+            color: #3a4a6b;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-top: 22px;
+        }
+
+        .btn {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.15s;
+            white-space: nowrap;
+        }
+
+        .btn-go {
+            background: var(--accent);
+            color: #0b1120;
+        }
+
+        .btn-go:hover {
+            background: var(--accent-2);
+        }
+
+        .btn-go:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-go.running {
+            background: var(--orange);
+            color: #0b1120;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        .btn-clear {
+            background: transparent;
+            color: var(--text-dim);
+            border: 1px solid var(--border);
+            padding: 8px 20px;
+        }
+
+        .btn-clear:hover {
+            border-color: var(--red);
+            color: var(--red);
+        }
+
+        .stats-info {
+            font-size: 11px;
+            color: var(--text-dim);
+            text-align: center;
+        }
+
+        .stats-info span {
+            color: var(--text-bright);
+            font-weight: 600;
+        }
+
+        /* Results Table */
+        .results-section {
+            padding: 0 28px 28px;
+        }
+
+        .table-wrap {
+            margin-top: 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead th {
+            padding: 12px 14px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-dim);
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+        }
+
+        tbody td {
+            padding: 10px 14px;
+            font-size: 12.5px;
+            border-bottom: 1px solid rgba(27, 42, 74, 0.5);
+            vertical-align: top;
+        }
+
+        tbody tr {
+            background: var(--bg-row);
+        }
+
+        tbody tr:nth-child(even) {
+            background: var(--bg-row-alt);
+        }
+
+        tbody tr:hover {
+            background: var(--bg-hover);
+        }
+
+        /* Column styles */
+        .col-mail {
+            color: var(--blue);
+            font-weight: 500;
+            max-width: 220px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .col-stt {
+            text-align: center;
+            color: var(--text-dim);
+            width: 50px;
+        }
+
+        .col-from {
+            color: var(--text);
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .col-time {
+            color: var(--text-dim);
+            white-space: nowrap;
+            width: 140px;
+        }
+
+        .col-content {
+            color: var(--text);
+            max-width: 350px;
+        }
+
+        .content-subject {
+            font-weight: 600;
+            color: var(--text-bright);
+        }
+
+        .content-preview {
+            font-size: 11.5px;
+            color: var(--text-dim);
+            margin-top: 3px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .content-toggle {
+            color: var(--accent);
+            font-size: 11px;
+            cursor: pointer;
+            margin-top: 2px;
+            display: inline-block;
+        }
+
+        .content-toggle:hover {
+            text-decoration: underline;
+        }
+
+        .col-code {
+            width: 120px;
+        }
+
+        .code-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            color: #0b1120;
+            padding: 4px 14px;
+            border-radius: 5px;
+            font-weight: 700;
+            font-size: 15px;
+            font-family: 'Consolas', monospace;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .code-badge:hover {
+            transform: scale(1.05);
+        }
+
+        .code-badge.copied {
+            background: var(--blue);
+        }
+
+        .no-code {
+            color: var(--text-dim);
+            font-size: 11px;
+        }
+
+        /* Error row */
+        .row-error td {
+            color: var(--red);
+            font-size: 12px;
+        }
+
+        .error-msg {
+            color: var(--red);
+            font-size: 11.5px;
+            max-width: 500px;
+            word-break: break-word;
+        }
+
+        /* Loading row */
+        .row-loading td {
+            color: var(--text-dim);
+        }
+
+        .dot-loading::after {
+            content: '';
+            animation: dots 1.5s infinite;
+        }
+
+        @keyframes dots {
+            0% {
+                content: '.';
+            }
+
+            33% {
+                content: '..';
+            }
+
+            66% {
+                content: '...';
+            }
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-dim);
+        }
+
+        .empty-state .icon {
+            font-size: 40px;
+            margin-bottom: 12px;
+            opacity: 0.3;
+        }
+
+        .empty-state p {
+            font-size: 13px;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header -->
+    <div class="header">
+        <h1>📧 Hotmail Code Reader</h1>
+        <span class="header-badge">IMAP + OAuth2</span>
+    </div>
+
+    <!-- Input -->
+    <div class="input-section">
+        <div class="input-label">
+            Nhập Email
+            <code>email|password|refresh_token|client_id</code>
+        </div>
+        <div class="input-row">
+            <div class="textarea-wrap">
+                <textarea id="accountInput"
+                    placeholder="user1@hotmail.com|pass|M.C510_BL2...|9e5f94bc-...&#10;user2@outlook.com|pass|M.R3_BL2...|abcdef12-..."
+                    spellcheck="false"></textarea>
+            </div>
+            <div class="controls">
+                <button class="btn btn-go" id="btnGo" onclick="readAll()">
+                    Đọc Code
+                </button>
+                <button class="btn btn-clear" onclick="clearAll()">Xóa</button>
+                <div class="stats-info" id="statsInfo"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Table -->
+    <div class="results-section">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Mail</th>
+                        <th style="text-align:center">STT</th>
+                        <th>From</th>
+                        <th>Time</th>
+                        <th>Content</th>
+                        <th>Code</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <tr>
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <div class="icon">📭</div>
+                                <p>Dán tài khoản và nhấn <strong>Đọc Code</strong></p>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const accountInput = document.getElementById('accountInput');
+        const tableBody = document.getElementById('tableBody');
+        const btnGo = document.getElementById('btnGo');
+        const statsInfo = document.getElementById('statsInfo');
+
+        async function readAll() {
+            const raw = accountInput.value.trim();
+            if (!raw) return alert('Vui lòng dán dữ liệu tài khoản!');
+
+            const lines = raw.split('\n').filter(l => l.trim());
+
+            // UI: disable button
+            btnGo.disabled = true;
+            btnGo.classList.add('running');
+            btnGo.textContent = 'Đang thực hiện...';
+            statsInfo.innerHTML = `<span>${lines.length}</span> tài khoản`;
+
+            // Clear table and show loading rows
+            tableBody.innerHTML = '';
+            lines.forEach((line, i) => {
+                const email = line.split('|')[0] || `Account ${i + 1}`;
+                const tr = document.createElement('tr');
+                tr.className = 'row-loading';
+                tr.id = `row-${i}`;
+                tr.innerHTML = `
+                    <td class="col-mail">${esc(email)}</td>
+                    <td class="col-stt">...</td>
+                    <td class="col-from">...</td>
+                    <td class="col-time">...</td>
+                    <td class="col-content"><span class="dot-loading">Đang đọc</span></td>
+                    <td class="col-code">...</td>
+                `;
+                tableBody.appendChild(tr);
+            });
+
+            // Call API — xử lý song song trên server
+            try {
+                const resp = await fetch('/api/read-all', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ accounts: raw, email_count: 1 }),
+                });
+                const json = await resp.json();
+
+                if (!json.success) {
+                    tableBody.innerHTML = `<tr><td colspan="6" class="error-msg">⚠️ ${esc(json.error)}</td></tr>`;
+                    done();
+                    return;
+                }
+
+                let totalCodes = 0;
+                let successCount = 0;
+                let errorCount = 0;
+
+                json.data.forEach((account, i) => {
+                    const row = document.getElementById(`row-${i}`);
+                    if (!row) return;
+                    row.className = '';
+
+                    if (!account.success) {
+                        errorCount++;
+                        row.className = 'row-error';
+                        row.innerHTML = `
+                            <td class="col-mail">${esc(account.email)}</td>
+                            <td class="col-stt">${i + 1}</td>
+                            <td colspan="3"><span class="error-msg">⚠️ ${esc(account.error || 'Lỗi')}</span></td>
+                            <td class="col-code">—</td>
+                        `;
+                        return;
+                    }
+
+                    successCount++;
+
+                    if (!account.results || account.results.length === 0) {
+                        row.innerHTML = `
+                            <td class="col-mail">${esc(account.email)}</td>
+                            <td class="col-stt">${i + 1}</td>
+                            <td class="col-from">—</td>
+                            <td class="col-time">—</td>
+                            <td class="col-content"><span class="no-code">Không có email</span></td>
+                            <td class="col-code">—</td>
+                        `;
+                        return;
+                    }
+
+                    // Hiển thị email mới nhất (đầu tiên)
+                    const r = account.results[0];
+                    const codes = r.codes || [];
+                    totalCodes += codes.length;
+
+                    const codeHtml = codes.length > 0
+                        ? codes.map(c => `<span class="code-badge" onclick="copyCode('${c}', this)" title="Click để copy">${c}</span>`).join(' ')
+                        : '<span class="no-code">Không có code</span>';
+
+                    row.innerHTML = `
+                        <td class="col-mail">${esc(account.email)}</td>
+                        <td class="col-stt">${i + 1}</td>
+                        <td class="col-from">${esc(extractSender(r.sender))}</td>
+                        <td class="col-time">${formatTime(r.time)}</td>
+                        <td class="col-content">
+                            <div class="content-subject">${esc(r.subject)}</div>
+                            <div class="content-preview">${esc(r.preview)}</div>
+                        </td>
+                        <td class="col-code">${codeHtml}</td>
+                    `;
+                });
+
+                statsInfo.innerHTML = `
+                    <span>${successCount}</span> OK · 
+                    <span style="color:var(--red)">${errorCount}</span> lỗi · 
+                    <span style="color:var(--accent)">${totalCodes}</span> code
+                `;
+
+            } catch (err) {
+                tableBody.innerHTML = `<tr><td colspan="6" class="error-msg">⚠️ Lỗi kết nối: ${esc(err.message)}</td></tr>`;
+            }
+
+            done();
+        }
+
+        function done() {
+            btnGo.disabled = false;
+            btnGo.classList.remove('running');
+            btnGo.textContent = 'Đọc Code';
+        }
+
+        function copyCode(code, el) {
+            navigator.clipboard.writeText(code).then(() => {
+                el.classList.add('copied');
+                el.textContent = '✓ Copied';
+                setTimeout(() => {
+                    el.classList.remove('copied');
+                    el.textContent = code;
+                }, 1200);
+            });
+        }
+
+        function extractSender(raw) {
+            if (!raw) return '—';
+            // Extract email from "Name <email>" format
+            const match = raw.match(/<([^>]+)>/);
+            return match ? match[1] : raw;
+        }
+
+        function formatTime(str) {
+            if (!str) return '—';
+            try {
+                const d = new Date(str);
+                if (isNaN(d)) {
+                    // Try parsing non-standard date strings
+                    return str.replace(/\s*\+\d{4}\s*$/, '').replace(/\s*\([^)]*\)\s*$/, '');
+                }
+                const pad = n => String(n).padStart(2, '0');
+                return `${pad(d.getHours())}:${pad(d.getMinutes())} - ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+            } catch {
+                return str;
+            }
+        }
+
+        function clearAll() {
+            accountInput.value = '';
+            tableBody.innerHTML = `
+                <tr><td colspan="6">
+                    <div class="empty-state">
+                        <div class="icon">📭</div>
+                        <p>Dán tài khoản và nhấn <strong>Đọc Code</strong></p>
+                    </div>
+                </td></tr>`;
+            statsInfo.innerHTML = '';
+        }
+
+        function esc(s) {
+            if (!s) return '';
+            const d = document.createElement('div');
+            d.textContent = s;
+            return d.innerHTML;
+        }
+    </script>
+</body>
+
+</html>
